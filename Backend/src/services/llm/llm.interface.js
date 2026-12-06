@@ -110,6 +110,32 @@ class ProviderNotImplementedError extends NormalizedLLMError {
     }
 }
 
+const loggedProviderErrors = new WeakSet()
+
+function logProviderError(error, provider) {
+    if (
+        error &&
+        (typeof error === "object" || typeof error === "function")
+    ) {
+        if (loggedProviderErrors.has(error)) {
+            return
+        }
+
+        loggedProviderErrors.add(error)
+    }
+
+    console.error(`[${provider}] Raw upstream error:`, {
+        status: error && (
+            error.status ||
+            error.statusCode ||
+            (error.response && error.response.status)
+        ),
+        code: error && error.code,
+        message: error && error.message,
+        error: error && error.error,
+    })
+}
+
 function getProviderStatus(error) {
     const status = Number(
         error && (
@@ -148,6 +174,8 @@ function normalizeProviderError(error, provider) {
     if (error instanceof NormalizedLLMError) {
         return error
     }
+
+    logProviderError(error, provider)
 
     const status = getProviderStatus(error)
     const providerCode = String(
@@ -334,4 +362,5 @@ module.exports = {
     ProviderNotEnabledError,
     ProviderNotImplementedError,
     normalizeProviderError,
+    logProviderError,
 }

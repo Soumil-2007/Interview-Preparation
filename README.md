@@ -52,15 +52,15 @@ The adapters isolate vendor SDKs from controllers and application services. Both
 
 Add captures to `docs/benchmarks/` as they become available:
 
-![Dashboard & Provider Switcher](./docs/benchmarks/demo-flow.gif)
+![Dashboard & Provider Switcher](./docs/benchmarks/demo-flow.jpeg)
 
 | Gemini strategy report | Claude strategy report |
 | :---: | :---: |
-| ![Gemini Strategy Report](./docs/benchmarks/gemini-report.png) | ![Claude Strategy Report](./docs/benchmarks/claude-report.png) |
+| ![Gemini Strategy Report](./docs/benchmarks/gemini-report.jpeg) | ![Claude Strategy Report](./docs/benchmarks/claude-report.jpeg) |
 
 | ATS resume PDF preview |
 | :---: |
-| ![ATS Resume PDF Output](./docs/benchmarks/ats-resume-preview.png) |
+| ![ATS Resume PDF Output](./docs/benchmarks/ats-resume-preview.jpeg) |
 
 ---
 

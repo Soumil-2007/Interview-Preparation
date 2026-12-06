@@ -36,9 +36,10 @@ async function generateInterViewReportController(req, res, next) {
             })
         }
 
-        const resumeContent = await (
-            new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))
-        ).getText()
+        const resumeParser = new pdfParse.PDFParse({
+            data: Uint8Array.from(req.file.buffer),
+        })
+        const resumeContent = await resumeParser.getText()
 
         const { selfDescription, jobDescription, provider } = req.body
 

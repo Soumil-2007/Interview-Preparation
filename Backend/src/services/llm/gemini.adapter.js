@@ -3,7 +3,11 @@ const { zodToJsonSchema } = require("zod-to-json-schema")
 
 const config = require("../../config/env")
 const { estimateCostUsd } = require("../../utils/tokenEstimator")
-const { BaseLLMProvider } = require("./llm.interface")
+const {
+    BaseLLMProvider,
+    logProviderError,
+    normalizeProviderError,
+} = require("./llm.interface")
 
 class GeminiAdapter extends BaseLLMProvider {
     constructor() {
@@ -33,38 +37,46 @@ class GeminiAdapter extends BaseLLMProvider {
             config.aiMaxOutputTokens
         )
 
-        const response = await this.client.models.generateContent({
-            model: this.defaultModel,
-            contents: userPrompt,
-            config: {
-                systemInstruction: systemPrompt,
-                responseMimeType: "application/json",
-                responseSchema: zodToJsonSchema(zodSchema),
-                maxOutputTokens,
-                abortSignal: signal,
-                ...(options.temperature === undefined
-                    ? {}
-                    : { temperature: options.temperature }),
-            },
-        })
+        try {
+            const responseJsonSchema = zodToJsonSchema(zodSchema)
+            delete responseJsonSchema.$schema
 
-        const candidate = response.candidates && response.candidates[0]
-        const usage = response.usageMetadata || {}
-        const inputTokens = usage.promptTokenCount
-        const outputTokens = usage.candidatesTokenCount
+            const response = await this.client.models.generateContent({
+                model: this.defaultModel,
+                contents: userPrompt,
+                config: {
+                    systemInstruction: systemPrompt,
+                    responseMimeType: "application/json",
+                    responseJsonSchema,
+                    maxOutputTokens,
+                    abortSignal: signal,
+                    ...(options.temperature === undefined
+                        ? {}
+                        : { temperature: options.temperature }),
+                },
+            })
 
-        return {
-            text: typeof response.text === "string" ? response.text : "",
-            finishReason: candidate && candidate.finishReason,
-            model: response.modelVersion || this.defaultModel,
-            inputTokens,
-            outputTokens,
-            estimatedCostUsd: estimateCostUsd({
-                provider: "gemini",
+            const candidate = response.candidates && response.candidates[0]
+            const usage = response.usageMetadata || {}
+            const inputTokens = usage.promptTokenCount
+            const outputTokens = usage.candidatesTokenCount
+
+            return {
+                text: typeof response.text === "string" ? response.text : "",
+                finishReason: candidate && candidate.finishReason,
                 model: response.modelVersion || this.defaultModel,
                 inputTokens,
                 outputTokens,
-            }),
+                estimatedCostUsd: estimateCostUsd({
+                    provider: "gemini",
+                    model: response.modelVersion || this.defaultModel,
+                    inputTokens,
+                    outputTokens,
+                }),
+            }
+        } catch (error) {
+            logProviderError(error, this.providerName)
+            throw normalizeProviderError(error, this.providerName)
         }
     }
 }
