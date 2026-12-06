@@ -180,8 +180,15 @@ $severity-low: #3fb950;
         align-items: flex-start;
         gap: 0.75rem;
         padding: 0.9rem 1rem;
+        background: #1e2433;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: #f8fafc;
         cursor: pointer;
         user-select: none;
+
+        &:hover {
+            background: #252c3e;
+        }
     }
 
     &__index {
@@ -201,7 +208,7 @@ $severity-low: #3fb950;
         margin: 0;
         font-size: 0.9rem;
         font-weight: 500;
-        color: $text-primary;
+        color: #f8fafc;
         line-height: 1.5;
     }
 

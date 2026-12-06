@@ -1,0 +1,27 @@
+.ai-telemetry {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.75rem;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 1.25rem;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid #2a3348;
+    border-radius: 999px;
+    background-color: #1c2230;
+    color: #7d8590;
+    font-size: 0.72rem;
+
+    &__provider {
+        color: #e6edf3;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+}
+
+@media (max-width: 640px) {
+    .ai-telemetry {
+        border-radius: 0.7rem;
+    }
+}
